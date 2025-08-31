@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard do Dono - Sistema PãoKentin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/x-icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🥖</text></svg>">
+</head>
+<body class="pagina-dono">
+
+<!-- Cabeçalho -->
+<header class="header">
+    <div class="container">
+        <h1>👔 Sistema PãoKentin</h1>
+        <p class="subtitle">Dashboard do Dono da Padaria - Visão Geral</p>
+    </div>
+</header>
+
+<!-- Navegação -->
+<nav class="nav">
+    <div class="container">
+        <ul>
+            <li><a th:href="@{/dono/dashboard}" class="active">Dashboard</a></li>
+            <li><a th:href="@{/dono/cadastro-pao}">Cadastrar Pão</a></li>
+            <li><a th:href="@{/dono/listar-paes}">Listar Pães</a></li>
+            <li><a th:href="@{/cliente/visualizar-fornadas}">Ver como Cliente</a></li>
+            <li><a th:href="@{/padeiro/cadastrar-fornada}">Tela do Padeiro</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Conteúdo Principal -->
+<main class="container">
+
+    <!-- Mensagens -->
+    <div th:if="${mensagemSucesso}" class="alert alert-success">
+        <strong>✅</strong> <span th:text="${mensagemSucesso}"></span>
+    </div>
+    <div th:if="${mensagemErro}" class="alert alert-danger">
+        <strong>❌</strong> <span th:text="${mensagemErro}"></span>
+    </div>
+
+    <!-- Estatísticas Gerais -->
+    <div class="card">
+        <h2 class="card-title">📊 Resumo Geral</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number" th:text="${totalPaes ?: 0}">0</span>
+                <div class="stat-label">Tipos de Pão</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" th:text="${estatisticasFornadas?.emPreparo ?: 0}">0</span>
+                <div class="stat-label">Fornadas em Preparo</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" th:text="${estatisticasFornadas?.prontas ?: 0}">0</span>
+                <div class="stat-label">Fornadas Prontas</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" th:text="${estatisticasFornadas?.retiradas ?: 0}">0</span>
+                <div class="stat-label">Fornadas Retiradas</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="card">
+        <h2 class="card-title">⚡ Ações Rápidas</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px;">
+            <div class="action-card">
+                <div style="text-align:center; padding:2rem;">
+                    <div style="font-size:3rem; margin-bottom:1rem;">🥖</div>
+                    <h3>Cadastrar Pão</h3>
+                    <a th:href="@{/dono/cadastro-pao}" class="btn btn-success">➕ Cadastrar Pão</a>
+                </div>
+            </div>
+            <div class="action-card">
+                <div style="text-align:center; padding:2rem;">
+                    <div style="font-size:3rem; margin-bottom:1rem;">📋</div>
+                    <h3>Listar Pães</h3>
+                    <a th:href="@{/dono/listar-paes}" class="btn btn-info">📋 Listar Pães</a>
+                </div>
+            </div>
+            <div class="action-card">
+                <div style="text-align:center; padding:2rem;">
+                    <div style="font-size:3rem; margin-bottom:1rem;">👨‍🍳</div>
+                    <h3>Área do Padeiro</h3>
+                    <a th:href="@{/padeiro/cadastrar-fornada}" class="btn btn-secondary">🔥 Padeiro</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimos Pães -->
+    <div class="card" th:if="${ultimosPaes}">
+        <h3 class="card-title">🆕 Últimos Pães Cadastrados</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Tempo</th>
+                    <th>Cadastrado em</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="pao : ${ultimosPaes}">
+                    <td th:text="${pao.nome}">Pão</td>
+                    <td th:text="${pao.tempoPreparo + ' min'}">25 min</td>
+                    <!-- usa atributo data-time para conversão em JS -->
+                    <td data-time th:attr="data-time=${pao.dataCriacao}">Carregando...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sem dados -->
+    <div class="card text-center" th:if="${#lists.isEmpty(ultimosPaes)}" style="padding:3rem;">
+        <div style="font-size:4rem; margin-bottom:1rem;">🥖</div>
+        <h3>Nenhum pão cadastrado</h3>
+        <a th:href="@{/dono/cadastro-pao}" class="btn btn-success">➕ Cadastrar Pão</a>
+    </div>
+
+</main>
+
+<!-- Rodapé -->
+<footer style="text-align:center;padding:20px;color:#666;border-top:1px solid #eee;margin-top:3rem;">
+    <p>&copy; 2025 Sistema PãoKentin - Gestão completa de padarias! 🥖</p>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('td[data-time]').forEach(td => {
+            const iso = td.getAttribute('data-time');
+            if (iso) {
+                const dt = new Date(iso);
+                td.textContent = dt.toLocaleString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

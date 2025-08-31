@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadastrar Fornada - Sistema PãoKentin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="pagina-padeiro">
+
+<header class="header">
+    <div class="container">
+        <h1>👨‍🍳 Sistema PãoKentin</h1>
+        <p class="subtitle">Painel do Padeiro - Controle de Fornadas</p>
+    </div>
+</header>
+
+<nav class="nav">
+    <div class="container">
+        <ul>
+            <li><a th:href="@{/padeiro/dashboard}">Dashboard</a></li>
+            <li><a th:href="@{/padeiro/cadastrar-fornada}" class="active">Cadastrar Fornada</a></li>
+            <li><a th:href="@{/cliente/visualizar-fornadas}">Ver como Cliente</a></li>
+        </ul>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div th:if="${mensagemSucesso}" class="alert alert-success">
+        <span th:text="${mensagemSucesso}"></span>
+    </div>
+    <div th:if="${mensagemErro}" class="alert alert-danger">
+        <span th:text="${mensagemErro}"></span>
+    </div>
+
+    <div class="card" style="margin-bottom:2rem;">
+        <h2 class="card-title">🥖 Iniciar Nova Fornada - Clique no Pão</h2>
+        <div th:if="${paesDisponiveis.empty}" class="text-center" style="padding:2rem;">
+            <div style="font-size:3rem;color:#ccc;">🚫</div>
+            <h3>Nenhum tipo de pão cadastrado</h3>
+            <a th:href="@{/dono/cadastro-pao}" class="btn btn-success">➕ Cadastrar Pães</a>
+        </div>
+        <div th:if="${!paesDisponiveis.empty}"
+             class="paes-grid"
+             style="display:flex;flex-wrap:wrap;gap:1rem;">
+            <button th:each="pao : ${paesDisponiveis}"
+                    class="btn-pao"
+                    th:style="|background-color:${pao.cor};color:#333;|"
+                    th:onclick="|location.href='@{/padeiro/cadastrar-fornada(paoId=${pao.id})}'|">
+                <div th:text="${pao.nome}">Nome</div>
+                <small th:text="${pao.tempoPreparo + ' min'}">XX min</small>
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">✍️ Cadastro Manual de Fornada</h3>
+        <form th:action="@{/padeiro/cadastrar-fornada}" method="post"
+              style="display:grid;grid-template-columns:1fr 100px 2fr 140px;gap:15px;">
+            <div>
+                <label for="paoId"><strong>Tipo de Pão *</strong></label>
+                <select id="paoId" name="paoId" class="form-control" required>
+                    <option value="">Selecione...</option>
+                    <option th:each="pao,stat : ${paesDisponiveis}"
+                            th:if="${stat.index==0 or paesDisponiveis[stat.index-1].nome!=pao.nome}"
+                            th:value="${pao.id}"
+                            th:text="${pao.nome + ' (' + pao.tempoPreparo + ' min)'}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="quantidade"><strong>Quantidade</strong></label>
+                <input type="number" id="quantidade" name="quantidade"
+                       class="form-control" value="1" min="1" required>
+            </div>
+            <div>
+                <label for="observacoes"><strong>Observações</strong></label>
+                <input type="text" id="observacoes" name="observacoes"
+                       class="form-control" placeholder="Ex: Extra crocante">
+            </div>
+            <div>
+                <button type="submit" class="btn btn-success" style="width:100%;">
+                    🔥 Iniciar Fornada
+                </button>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<!-- Rodapé -->
+<footer style="text-align: center; padding: 20px; color: #666; border-top: 1px solid #eee; margin-top: 3rem;">
+    <p>&copy; 2025 Sistema PãoKentin - Seu parceiro na produção de pães frescos! 🥖</p>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

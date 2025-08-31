@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de Pães - Sistema PãoKentin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .btn-padrao {display:inline-block;width:100%;max-width:120px;height:40px;line-height:40px;font-size:1rem;font-weight:bold;border:none;border-radius:4px;text-decoration:none;color:#fff;text-align:center;cursor:pointer;transition:opacity .2s;margin:0;}
+        .btn-info{background:#29b3c1;} .btn-success{background:#2aaf47;} .btn-secondary{background:#6e6e6e;} .btn-padrao:hover{opacity:.85;}
+        .card-footer{display:flex;gap:0.5rem;padding:0.75rem;border-top:1px solid #eee;justify-content:center;}
+    </style>
+</head>
+<body class="pagina-dono">
+
+<header class="header"><div class="container"><h1>👔 Sistema PãoKentin</h1><p class="subtitle">Lista de Pães Cadastrados</p></div></header>
+
+<nav class="nav"><div class="container"><ul>
+    <li><a th:href="@{/dono/dashboard}">Dashboard</a></li>
+    <li><a th:href="@{/dono/cadastro-pao}">Cadastrar Pão</a></li>
+    <li><a th:href="@{/dono/listar-paes}" class="active">Listar Pães</a></li>
+    <li><a th:href="@{/cliente/visualizar-fornadas}">Ver como Cliente</a></li>
+    <li><a th:href="@{/padeiro/cadastrar-fornada}">Tela do Padeiro</a></li>
+</ul></div></nav>
+
+<main class="container">
+    <div class="titulo-area" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2>📋 Lista de Pães Cadastrados</h2>
+        <a th:href="@{/dono/cadastro-pao}" class="btn-padrao btn-success" style="max-width:none;width:auto;">+ Cadastrar Pão</a>
+    </div>
+
+    <form th:action="@{/dono/listar-paes}" method="get" style="display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem;">
+        <label for="busca">🔍 Buscar Pão</label>
+        <input id="busca" name="busca" type="text" class="form-control" th:value="${termoBusca}" placeholder="Digite o nome do pão..." style="flex:1;padding:.5rem;border:1px solid #ccc;border-radius:4px;">
+        <button type="submit" class="btn-padrao btn-info">Buscar</button>
+        <a th:href="@{/dono/listar-paes}" class="btn-padrao btn-secondary">Limpar</a>
+    </form>
+
+    <div class="paes-grid" style="display:flex;flex-wrap:wrap;gap:1.5rem;">
+        <div th:each="pao : ${paes}" class="card pao-card" style="width:260px;display:flex;flex-direction:column;">
+            <div class="card-body" style="flex:1;">
+                <div style="display:flex;align-items:center;margin-bottom:.5rem;">
+                    <div class="cor-preview" th:style="'background-color:' + ${pao.cor} + ';width:16px;height:16px;border-radius:50%;border:1px solid #aaa;margin-right:.5rem;'"></div>
+                    <h3 th:text="${pao.nome}" style="margin:0;color:#8B4513;"></h3>
+                </div>
+                <p th:text="'ID: ' + ${pao.id} + ' | ' + (${pao.ativo} ? 'Sim' : 'Não')" style="margin:.25rem 0;color:#666;font-size:.95rem;"></p>
+                <p th:text="${pao.descricao}" style="font-style:italic;color:#555;margin:.5rem 0;font-size:.9rem;"></p>
+                <p th:text="${pao.tempoPreparo + ' min'}" style="font-weight:bold;color:#ce6b28;margin:0;font-size:.95rem;"></p>
+            </div>
+            <div class="card-footer">
+                <a th:href="@{/dono/editar-pao/{id}(id=${pao.id})}" class="btn-padrao btn-secondary">Editar</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Rodapé -->
+<footer style="text-align:center;padding:20px;color:#666;border-top:1px solid #eee;margin-top:3rem;">
+    <p>&copy; 2025 Sistema PãoKentin - Gestão completa de padarias! 🥖</p>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

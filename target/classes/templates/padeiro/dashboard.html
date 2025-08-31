@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Padeiro - Sistema PãoKentin</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="pagina-padeiro">
+
+<header class="header"><div class="container">
+  <h1>👨‍🍳 Sistema PãoKentin</h1>
+  <p class="subtitle">Painel do Padeiro - Controle de Fornadas</p>
+</div></header>
+
+<nav class="nav"><div class="container">
+  <ul>
+    <li><a th:href="@{/padeiro/dashboard}" class="active">Dashboard</a></li>
+    <li><a th:href="@{/padeiro/cadastrar-fornada}">Cadastrar Fornada</a></li>
+    <li><a th:href="@{/cliente/visualizar-fornadas}">Ver como Cliente</a></li>
+  </ul>
+</div></nav>
+
+<main class="container">
+  <div class="stats-grid" style="display:flex;gap:1rem;margin-bottom:2rem;">
+    <div class="stat-card"><h2 th:text="${fornadasEmAndamento}">0</h2><p>Em Preparo</p></div>
+    <div class="stat-card"><h2 th:text="${fornadasProntas}">0</h2><p>Prontas</p></div>
+    <div class="stat-card"><h2 th:text="${totalFornadas}">0</h2><p>Total</p></div>
+    <div class="stat-card"><h2 th:text="${fornadasAtrasadas}">0</h2><p>Atrasadas</p></div>
+  </div>
+
+  <h2>Fornadas em Preparo</h2>
+  <table class="table">
+    <thead><tr><th>Pão</th><th>Início</th><th>Previsão</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody>
+    <tr th:each="f : ${listaEmAndamento}">
+      <td th:text="${f.pao.nome}">X</td>
+      <td th:text="${#temporals.format(f.dataInicio,'HH:mm')}">00:00</td>
+      <td th:text="${#temporals.format(f.dataPrevisaoFim,'HH:mm')}">00:00</td>
+      <td th:text="${f.status}">EM_PREPARO</td>
+      <td>
+        <form th:action="@{/padeiro/atualizar-status/{id}(id=${f.id})}" method="post" style="display:inline">
+          <input type="hidden" name="novoStatus" value="PRONTO">
+          <button class="btn btn-success btn-sm">✅ Pronta</button>
+        </form>
+        <form th:action="@{/padeiro/atualizar-status/{id}(id=${f.id})}" method="post" style="display:inline">
+          <input type="hidden" name="novoStatus" value="RETIRADO">
+          <button class="btn btn-secondary btn-sm">📤 Retirada</button>
+        </form>
+        <form th:action="@{/padeiro/excluir/{id}(id=${f.id})}" method="post" style="display:inline">
+          <button class="btn btn-danger btn-sm">🗑️ Excluir</button>
+        </form>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>Fornadas Prontas</h2>
+  <table class="table">
+    <thead><tr><th>Pão</th><th>Início</th><th>Previsão</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody>
+    <tr th:each="f : ${listaProntas}">
+      <td th:text="${f.pao.nome}">Y</td>
+      <td th:text="${#temporals.format(f.dataInicio,'HH:mm')}">00:00</td>
+      <td th:text="${#temporals.format(f.dataPrevisaoFim,'HH:mm')}">00:00</td>
+      <td th:text="${f.status}">PRONTO</td>
+      <td>
+        <form th:action="@{/padeiro/atualizar-status/{id}(id=${f.id})}" method="post" style="display:inline">
+          <input type="hidden" name="novoStatus" value="RETIRADO">
+          <button class="btn btn-secondary btn-sm">📤 Retirada</button>
+        </form>
+        <form th:action="@{/padeiro/excluir/{id}(id=${f.id})}" method="post" style="display:inline">
+          <button class="btn btn-danger btn-sm">🗑️ Excluir</button>
+        </form>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+</main>
+
+<!-- Rodapé -->
+<footer style="text-align: center; padding: 20px; color: #666; border-top: 1px solid #eee; margin-top: 3rem;">
+  <p>&copy; 2025 Sistema PãoKentin - Seu parceiro na produção de pães frescos! 🥖</p>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pães Frescos - Sistema PãoKentin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/x-icon"
+          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🥖</text></svg>">
+    <style>
+        .cliente-hero {
+            background: linear-gradient(135deg, #d2691e, #cd853f);
+            color: white; text-align: center; padding: 2rem 0; margin-bottom: 2rem;
+        }
+        .cliente-hero h1 { font-size: 2.5rem; margin-bottom: .5rem; }
+        .status-painel {
+            display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+            gap:15px; margin-bottom:2rem;
+        }
+        .status-item {
+            background:white; padding:1rem; border-radius:8px;
+            text-align:center; box-shadow:0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status-numero { font-size:2rem; font-weight:bold; color:#d2691e; }
+        .fornada-cliente-card {
+            background:white; border-radius:12px; padding:2rem; margin-bottom:1.5rem;
+            box-shadow:0 4px 20px rgba(0,0,0,0.1); transition:.3s; border-left:6px solid;
+        }
+        .fornada-cliente-card:hover {
+            transform:translateY(-2px); box-shadow:0 6px 25px rgba(0,0,0,0.15);
+        }
+        .pao-nome {
+            font-size:1.8rem; font-weight:bold; color:#8b4513;
+            margin-bottom:.5rem; display:flex; align-items:center; gap:15px;
+        }
+        .tempo-grande {
+            font-size:3rem; font-weight:bold; text-align:center;
+            margin:1rem 0; padding:1rem; border-radius:12px;
+            background:rgba(210,105,30,0.1); color:#d2691e;
+        }
+        .tempo-grande.pronto {
+            color:#28a745; background:rgba(40,167,69,0.1);
+        }
+        .tempo-grande.urgente {
+            color:#dc3545; background:rgba(220,53,69,0.1);
+            animation:pulse 1.5s infinite;
+        }
+        @keyframes pulse {0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+    </style>
+</head>
+<body class="pagina-cliente">
+<div class="cliente-hero">
+    <div class="container">
+        <h1>🥖 PãoKentin</h1>
+        <p class="subtitle"
+           th:text="${saudacao + '! Acompanhe seus pães frescos em tempo real'}">
+            Bom dia! Acompanhe seus pães frescos em tempo real
+        </p>
+        <div style="font-size:1.1rem; margin-top:1rem;">
+            📅 <span id="horario-atual" th:text="${horarioAtual}">Carregando...</span>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <div class="status-painel">
+        <div class="status-item">
+            <div class="status-numero" th:text="${countEmPreparo}">-</div>
+            <div>Em Preparo</div>
+        </div>
+        <div class="status-item">
+            <div class="status-numero" th:text="${countProntas}">-</div>
+            <div>Prontas</div>
+        </div>
+        <div class="status-item">
+            <div class="status-numero" th:text="${totalFornadas}">-</div>
+            <div>Total</div>
+        </div>
+        <div class="status-item">
+            <div class="status-numero" style="font-size:1.5rem">🔄</div>
+            <div>Auto Atualização</div>
+        </div>
+    </div>
+</div>
+<main class="container">
+    <h2>Fornadas em Preparo</h2>
+    <div th:if="${fornadasEmPreparo.empty}" style="text-align:center; padding:2rem;">
+        <div style="font-size:3rem; margin-bottom:1rem;">😴</div>
+        <p>Nenhuma fornada em preparo no momento.</p>
+    </div>
+    <div th:each="f : ${fornadasEmPreparo}"
+         class="fornada-cliente-card"
+         th:style="'border-left-color:' + ${f.pao.cor}">
+        <div class="pao-nome">
+            <div class="cor-preview"
+                 th:style="'background-color:' + ${f.pao.cor} + '; width:1.5rem; height:1.5rem; border-radius:.3rem;'">
+            </div>
+            <span th:text="${f.pao.nome}">Nome do pão</span>
+        </div>
+        <div class="tempo-grande"
+             th:classappend="${f.minutosRestantes <= 5 ? ' urgente' : ''}"
+             th:text="${f.minutosRestantes <= 0 ? '✅ Pronto!' : f.minutosRestantes + ' min'}">
+            25 min
+        </div>
+    </div>
+
+    <h2>Últimas Fornadas Prontas</h2>
+    <div th:if="${ultimasFornadas.?[status.name()=='PRONTO'].isEmpty()}"
+         style="text-align:center; padding:2rem;">
+        <p>Nenhuma fornada pronta registrada ainda.</p>
+    </div>
+    <div th:each="f : ${ultimasFornadas.?[status.name()=='PRONTO']}"
+         class="fornada-cliente-card"
+         th:style="'border-left-color:' + ${f.pao.cor}">
+        <div class="pao-nome">
+            <div class="cor-preview"
+                 th:style="'background-color:' + ${f.pao.cor} + '; width:1.5rem; height:1.5rem; border-radius:.3rem;'">
+            </div>
+            <span th:text="${f.pao.nome}">Nome do pão</span>
+        </div>
+        <div class="tempo-grande pronto">
+            ✅ Pronto!
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:1rem; margin-top:1rem;">
+            <div style="text-align:center;">
+                <div style="font-size:.9rem; color:#666;">Início</div>
+                <div style="font-weight:bold;"
+                     th:text="${#temporals.format(f.dataInicio,'HH:mm')}">14:30</div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:.9rem; color:#666;">Finalizado em</div>
+                <div style="font-weight:bold;"
+                     th:text="${#temporals.format(f.dataPrevisaoFim,'HH:mm')}">14:55</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center; margin:2rem 0;">
+        <button class="btn btn-secondary" onclick="window.location.reload()">
+            🔄 Atualizar Agora
+        </button>
+        <p style="color:#666; font-size:.9rem; margin-top:.5rem;">
+            Atualiza a cada 10 segundos
+        </p>
+    </div>
+</main>
+<footer style="text-align:center; padding:20px; color:#666; border-top:1px solid #eee; margin-top:3rem;">
+    <div style="margin-bottom:1rem;">
+        <a th:href="@{/padeiro/cadastrar-fornada}" style="color:#666; margin:0 10px;">👨‍🍳 Área do Padeiro</a>
+        <a th:href="@{/dono/listar-paes}" style="color:#666; margin:0 10px;">👔 Área do Dono</a>
+    </div>
+    <p>&copy; 2025 Sistema PãoKentin - Pão fresco na hora certa! 🥖❤️</p>
+</footer>
+<script th:src="@{/js/main.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        setInterval(() => window.location.reload(), 10000);
+    });
+</script>
+</body>
+</html>
